@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+
+# server
+server/.env
+server/prisma/dev.db
+server/prisma/dev.db-journal
+
+# mobile (Expo)
+mobile/.expo/
+mobile/dist/
+
+# admin (Vite)
+admin/dist/
+
+*.log

@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum support in Prisma, so Role/DriverStatus/
+// RideStatus/PaymentStatus are plain strings here. Valid values are enforced
+// at the application boundary (zod schemas in routes/, transition guards in
+// services/rideService.ts) rather than by the database.
+// Role: "RIDER" | "DRIVER" | "ADMIN"
+// DriverStatus: "OFFLINE" | "AVAILABLE" | "ON_TRIP"
+// RideStatus: "REQUESTED" | "ACCEPTED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
+// PaymentStatus: "PENDING" | "PAID" | "FAILED"
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String
+  createdAt    DateTime @default(now())
+
+  driverProfile   DriverProfile?
+  ridesAsRider    Ride[]          @relation("RiderRides")
+  ratingsGiven    Rating[]        @relation("RatingsGiven")
+  ratingsReceived Rating[]        @relation("RatingsReceived")
+}
+
+model DriverProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  vehicleMake  String
+  vehicleModel String
+  plate        String
+  rating       Float    @default(5.0)
+  currentLat   Float
+  currentLng   Float
+  status       String   @default("OFFLINE")
+  isSimulated  Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+
+  rides Ride[] @relation("DriverRides")
+}
+
+model Ride {
+  id              String         @id @default(cuid())
+  riderId         String
+  rider           User           @relation("RiderRides", fields: [riderId], references: [id])
+  driverProfileId String?
+  driver          DriverProfile? @relation("DriverRides", fields: [driverProfileId], references: [id])
+
+  pickupLat      Float
+  pickupLng      Float
+  pickupAddress  String
+  dropoffLat     Float
+  dropoffLng     Float
+  dropoffAddress String
+
+  status       String @default("REQUESTED")
+  distanceKm   Float
+  durationMin  Float
+  fareEstimate Float
+  fareFinal    Float?
+
+  requestedAt DateTime  @default(now())
+  acceptedAt  DateTime?
+  arrivedAt   DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  payment Payment?
+  ratings Rating[]
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  rideId          String   @unique
+  ride            Ride     @relation(fields: [rideId], references: [id])
+  stripeSessionId String?
+  amount          Float
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Rating {
+  id         String   @id @default(cuid())
+  rideId     String
+  ride       Ride     @relation(fields: [rideId], references: [id])
+  fromUserId String
+  fromUser   User     @relation("RatingsGiven", fields: [fromUserId], references: [id])
+  toUserId   String
+  toUser     User     @relation("RatingsReceived", fields: [toUserId], references: [id])
+  stars      Int
+  comment    String?
+  createdAt  DateTime @default(now())
+}
