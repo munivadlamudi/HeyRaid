@@ -1,0 +1,103 @@
+# RideApp — consolidated install/requirements reference
+#
+# This project is Node.js/TypeScript, not Python — there is nothing to
+# `pip install` here. The actual, authoritative dependency lists live in
+# each app's package.json and are installed with `npm install` in that
+# app's folder:
+#   server/package.json
+#   mobile/package.json
+#   admin/package.json
+#
+# This file exists purely as a single human-readable reference of
+# everything involved, in case you want one place to scan it all.
+
+## System-level prerequisites (install once, machine-wide)
+
+Node.js       >= 20.x     https://nodejs.org
+npm           >= 10.x     (bundled with Node.js)
+Git
+Expo Go app (iOS/Android) https://expo.dev/go   — to run mobile/ on a phone
+Stripe account (free)     https://dashboard.stripe.com — optional, only needed for real payment testing
+
+## server/  (npm install, inside server/)
+
+# --- dependencies ---
+@prisma/client   ^5.20.0
+bcryptjs         ^2.4.3
+cors             ^2.8.5
+dotenv           ^16.4.5
+express          ^4.21.0
+jsonwebtoken     ^9.0.2
+socket.io        ^4.8.0
+stripe           ^16.12.0
+zod              ^3.23.8
+
+# --- devDependencies ---
+@types/bcryptjs      ^2.4.6
+@types/cors          ^2.8.17
+@types/express       ^4.17.21
+@types/jsonwebtoken  ^9.0.7
+@types/node          ^22.7.4
+prisma               ^5.20.0
+tsx                  ^4.19.1
+typescript           ^5.6.2
+vitest               ^2.1.1
+
+## mobile/  (npm install, inside mobile/)
+
+# --- dependencies ---
+@expo/metro-runtime                     ~57.0.8
+@expo/vector-icons                      ^15.0.2
+@react-native-async-storage/async-storage  2.2.0
+@react-navigation/bottom-tabs           ^7.18.16
+@react-navigation/native                ^7.3.16
+@react-navigation/native-stack          ^7.18.8
+axios                                   ^1.19.0
+expo                                    ~57.0.11
+expo-constants                          ~57.0.9
+expo-location                           ~57.0.8
+expo-secure-store                       ~57.0.1
+expo-status-bar                         ~57.0.1
+expo-web-browser                        ~57.0.2
+react                                   19.2.3
+react-dom                               19.2.3
+react-native                            0.86.2
+react-native-safe-area-context          ^5.8.1
+react-native-screens                    ^4.27.0
+react-native-web                        ^0.21.2
+react-native-webview                    13.16.1
+socket.io-client                        ^4.8.3
+zustand                                 ^5.0.14
+
+# --- devDependencies ---
+@types/react   ~19.2.2
+typescript     ~6.0.3
+
+## admin/  (npm install, inside admin/)
+
+# --- dependencies ---
+axios              ^1.19.0
+leaflet            ^1.9.4
+react              ^19.2.8
+react-dom          ^19.2.8
+react-leaflet      ^5.0.0
+react-router-dom   ^7.18.2
+socket.io-client   ^4.8.3
+
+# --- devDependencies ---
+@types/leaflet        ^1.9.22
+@types/node           ^24.13.3
+@types/react          ^19.2.17
+@types/react-dom      ^19.2.3
+@vitejs/plugin-react  ^6.0.4
+oxlint                ^1.75.0
+typescript            ~6.0.2
+vite                  ^8.2.0
+
+## How to actually install everything
+
+cd server && npm install
+cd mobile && npm install
+cd admin  && npm install
+
+See README.md for full setup (env vars, database migration/seed, run commands).
